@@ -16,10 +16,10 @@ jobs:
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: "false"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 22
       - run: npm install --no-audit
@@ -38,19 +38,19 @@ jobs:
           rpm -qp --queryformat '%{NAME} %{VERSION} %{ARCH} %{VENDOR}\n' dist/*.rpm
           test "$(dpkg-deb -f dist/*.deb Maintainer)" = Knownassa
           test "$(rpm -qp --queryformat '%{VENDOR}' dist/*.rpm)" = Knownassa
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         if: runner.os == 'Linux'
         with:
           name: launcher-linux-deb
           if-no-files-found: error
           path: dist/*.deb
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         if: runner.os == 'Linux'
         with:
           name: launcher-linux-rpm
           if-no-files-found: error
           path: dist/*.rpm
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: launcher-${{ matrix.os }}
           if-no-files-found: error
