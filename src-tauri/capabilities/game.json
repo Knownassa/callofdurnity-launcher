@@ -1,0 +1,7 @@
+{
+  "identifier": "game",
+  "windows": ["game"],
+  "local": false,
+  "remote": {"urls": ["https://callofdurniti.com/*"]},
+  "permissions": ["allow-controls"]
+}

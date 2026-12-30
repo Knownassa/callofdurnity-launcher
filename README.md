@@ -1,34 +1,40 @@
-# Durniti Desktop
+# Durniti Desktop · Tauri 2
 
-An **unofficial** desktop launcher for [Call of Durniti](https://callofdurniti.com/). This project is not affiliated with or endorsed by the game's creator, Ornob Barua. The MIT license covers the launcher only. The game stays on its own servers and requires internet access. The tile icon is drawn by icon.js.
+An unofficial launcher for [Call of Durniti](https://callofdurniti.com/). Not affiliated with or endorsed by the game's creator, Ornob Barua. MIT covers the launcher only. The original chevron icon is in ui/icon.svg. No game code, assets or offline game are bundled.
 
-## Run
+## Install
 
-Use Node.js 22 and npm on Windows, macOS or Linux. From the project root run `npm install`, `npm test`, then `npm start`. For an unsigned local package use `npm run package`. Builds go in dist/. For local Linux builds use Ubuntu 24.04 with `sudo apt install rpm`. Newer RPM build directory layouts can break the bundled FPM packager. The workflow builds for the runner architecture and never publishes releases.
+Extract one GitHub Actions artifact for your OS. Packages are unsigned. Use only a build you trust.
 
-## Install a workflow build
+- Windows x64 runs the NSIS setup EXE. Requires WebView2 Evergreen.
+- macOS arm64 uses the inner ZIP. Extract and move Durniti Desktop to Applications. Gatekeeper may block unsigned apps.
+- Debian/Ubuntu x64 uses `sudo apt install ./*.deb` in the extracted folder.
+- Fedora x64 uses `sudo dnf install ./*.rpm`.
+- Linux AppImage uses `chmod +x ./*.AppImage && ./*.AppImage`. FUSE may be required.
 
-Download the appropriate artifact from a successful GitHub Actions run and extract the artifact ZIP. These builds are unsigned. Your OS may warn about them. For Linux, choose one format and run the command from the extracted folder containing that package.
+## Use
 
-| Platform | Artifact | Install or launch |
-| --- | --- | --- |
-| Debian / Ubuntu | `launcher-linux-deb` | `sudo apt install ./*.deb` |
-| Fedora / compatible RPM systems | `launcher-linux-rpm` | `sudo dnf install ./*.rpm` |
-| Linux AppImage | `launcher-ubuntu-24.04` | Ensure FUSE is installed, then run `chmod +x ./*.AppImage && ./*.AppImage` |
-| Windows | `launcher-windows-latest` | Run the portable EXE. |
-| macOS | `launcher-macos-latest` | Extract the inner ZIP and drag Durniti Desktop into Applications. |
+F2 releases standard pointer lock and opens the menu. Set F1–F9 in Settings. F11 toggles fullscreen. Resume and click in the game to recapture. Drag the button to reposition. Settings and position use the game origin's local storage. The optional desktop return button appears on focus loss where supported. Drag its edge. Always-on-top depends on the desktop and is disabled on Wayland.
 
-After installing the DEB or RPM, open Durniti Desktop from the applications menu.
+Leaving the window or switching away opens the menu by default. Matches keep running. A captured cursor cannot cross the window edge. Copy an invite by entering the room code from the game. The link is selectable if clipboard access fails. The initial screen offers retry after 25 seconds or when offline.
 
-## Controls
+## Differences from Electron
 
-- **F2** opens the menu and releases pointer lock. Choose F1–F9 in Settings. The selected key is reserved while the launcher is focused. Resume and click in the game to recapture. The game can also use its own software mouse fallback.
-- **F11** toggles fullscreen. Drag the green chevrons to move them. Position and settings persist in the Electron user data directory. Green settings are on.
-- Losing focus or leaving the window mutes game output and opens the menu by default. **Online matches continue.** Resume explicitly to unmute. A locked pointer cannot cross the edge, so use the release key. The optional desktop button appears while away. Drag its edge and click its center to return. Window managers can suppress always-on-top windows, particularly over exclusive fullscreen or on other macOS Spaces. Disabled in Wayland sessions because global positioning and stacking are unreliable.
-- Invite a friend by entering the room code shown in the game. Copy link creates the game's own https://callofdurniti.com/?room=ABC123 format. No match state is read.
+- Uses WebView2, WKWebView or WebKitGTK. System runtime versions, GPU choice, background throttling and WebGL availability vary. Smaller downloads do not prove higher FPS or lower memory use.
+- Potato mode leaves fullscreen and requests a 960 × 540 logical window. This reduces viewport size on larger displays. DPI and the game's adaptive Three.js renderer determine the drawing buffer. No forced render scale or upscaling. FPS estimates animation callbacks, not GPU frames.
+- WebKitGTK exposes pointer lock permission. WKWebView's pointer lock delegate is private. Capture can fail on Mac or some Linux desktops. The game may use its own fallback. F2 cannot undo a game-managed software capture. OS shortcuts can intercept keys.
+- WebView2 and WebKitGTK support native output mute. WKWebView has no equivalent public mute here. Mac audio can continue. The menu reports missing mute. Voice input is denied.
+- Linux can fall back to software rendering or lack WebGL2. For a blank NVIDIA window try launching from a terminal with `WEBKIT_DISABLE_DMABUF_RENDERER=1 ./your.AppImage` if your WebKit supports it. This workaround may cost performance. Update drivers and WebKitGTK first.
+- The overlay uses a closed shadow root in the game page, not an isolated Electron view. Page changes or fullscreen elements may cover it. The game origin can invoke only fixed launcher controls, including quit. No filesystem or shell capability is granted. Other HTTP(S) pages open externally. Downloads and permission prompts other than pointer lock are denied. No gameplay or network interception.
 
-## Performance and boundaries
+## Develop
 
-Electron keeps Chromium GPU acceleration enabled by default, requests the high-performance GPU and disables background throttling for the game. Drivers and OS power preferences decide GPU selection. Keeping the game active uses battery even when switched away. Potato mode requests a 75% desktop viewport on each axis at device scale 1 and upscales it. It can soften text or change responsive layout. Three.js adjusts pixel ratio independently, so actual resolution and speed vary. Compare the same scene with FPS enabled before and after. This counts animation callbacks in the game document, not GPU presents or server ticks.
+Install stable Rust, Node 24 for the build CLI and [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/). See .github/workflows/desktop.yml for Ubuntu build packages. From the repository root run:
 
-During inspection [the Play site](https://play.callofdurniti.com/) linked to the apex domain for gameplay. The game boot page referenced callofdurniti-files.pages.dev. The game uses WebGL, pointer lock and Web Audio. The launcher leaves subresources and game networking alone. It loads only the game origin as the main remote page, routes other HTTP(S) pages to the system browser and blocks downloads and other protocols. The isolated game preload handles pointer release, edge detection and optional frame counting. The local controls run in a separate view. Permissions beyond pointer lock and fullscreen are denied, including microphone access, so voice input is unavailable.
+```sh
+npx -y @tauri-apps/cli@2.13.1 icon ui/icon.svg
+cargo test --locked --manifest-path src-tauri/Cargo.toml
+npx -y @tauri-apps/cli@2.13.1 dev
+```
+
+For Linux packages run `npx -y @tauri-apps/cli@2.13.1 build --bundles deb,rpm,appimage -- --locked`. CI builds all three platforms without publishing.
