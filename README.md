@@ -4,7 +4,7 @@ An **unofficial** desktop launcher for [Call of Durniti](https://callofdurniti.c
 
 ## Run
 
-Use Node.js 22 and npm on Windows, macOS or Linux. From the project root run `npm install`, `npm test`, then `npm start`. For an unsigned local package use `npm run package`. Builds go in dist/. For local Linux builds install RPM tools first (`sudo apt install rpm` on Ubuntu). The workflow builds for the runner architecture and never publishes releases.
+Use Node.js 22 and npm on Windows, macOS or Linux. From the project root run `npm install`, `npm test`, then `npm start`. For an unsigned local package use `npm run package`. Builds go in dist/. For local Linux builds use Ubuntu 24.04 with `sudo apt install rpm`. Newer RPM build directory layouts can break the bundled FPM packager. The workflow builds for the runner architecture and never publishes releases.
 
 ## Install a workflow build
 
@@ -14,7 +14,7 @@ Download the appropriate artifact from a successful GitHub Actions run and extra
 | --- | --- | --- |
 | Debian / Ubuntu | `launcher-linux-deb` | `sudo apt install ./*.deb` |
 | Fedora / compatible RPM systems | `launcher-linux-rpm` | `sudo dnf install ./*.rpm` |
-| Linux AppImage | `launcher-ubuntu-latest` | Ensure FUSE is installed, then run `chmod +x ./*.AppImage && ./*.AppImage` |
+| Linux AppImage | `launcher-ubuntu-24.04` | Ensure FUSE is installed, then run `chmod +x ./*.AppImage && ./*.AppImage` |
 | Windows | `launcher-windows-latest` | Run the portable EXE. |
 | macOS | `launcher-macos-latest` | Extract the inner ZIP and drag Durniti Desktop into Applications. |
 

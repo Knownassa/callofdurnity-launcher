@@ -39,21 +39,6 @@
       "target": "zip",
       "identity": null
     },
-    "rpm": {
-      "depends": [
-        "gtk3",
-        "libnotify",
-        "nss",
-        "libXScrnSaver",
-        "libXtst",
-        "xdg-utils",
-        "at-spi2-core",
-        "libuuid"
-      ],
-      "fpm": [
-        "--verbose"
-      ]
-    },
     "deb": {
       "compression": "gz"
     }
