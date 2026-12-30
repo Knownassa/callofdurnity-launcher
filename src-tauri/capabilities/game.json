@@ -3,5 +3,5 @@
   "windows": ["game"],
   "local": false,
   "remote": {"urls": ["https://callofdurniti.com/*"]},
-  "permissions": ["allow-controls"]
+  "permissions": ["allow-controls", "allow-graphics"]
 }

@@ -1,5 +1,5 @@
 {
-  "productName": "Durniti Desktop",
+  "productName": "callofdurniti-launcher",
   "identifier": "com.knownassa.durniti",
   "build": { "frontendDist": "../ui" },
   "app": {
@@ -11,6 +11,17 @@
   "bundle": {
     "active": true,
     "category": "Game",
+    "linux": {
+      "deb": {
+        "provides": ["durniti-desktop"],
+        "conflicts": ["durniti-desktop"],
+        "replaces": ["durniti-desktop"]
+      },
+      "rpm": {
+        "provides": ["durniti-desktop"],
+        "obsoletes": ["durniti-desktop"]
+      }
+    },
     "icon": ["icons/32x32.png","icons/128x128.png","icons/128x128@2x.png","icons/icon.icns","icons/icon.ico"]
   }
 }

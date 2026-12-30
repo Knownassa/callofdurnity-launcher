@@ -4,6 +4,8 @@ use tauri::{
     LogicalSize, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent,
 };
 
+mod gpu;
+
 const GAME: &str = "https://callofdurniti.com/";
 fn game_url(url: &Url) -> bool {
     url.origin() == Url::parse(GAME).unwrap().origin()
@@ -71,6 +73,10 @@ async fn controls(window: WebviewWindow, action: String) -> Result<bool, String>
     let run = || -> tauri::Result<bool> {
         match action.as_str() {
             "ready" => {
+                // The game loaded with the chosen graphics card.
+                if let Some(dir) = gpu::dir() {
+                    gpu::loaded(&dir);
+                }
                 status.hide()?;
                 window.show()?;
                 window.set_focus()?;
@@ -85,9 +91,24 @@ async fn controls(window: WebviewWindow, action: String) -> Result<bool, String>
                 status.show()?;
             }
             "hide" => status.hide()?,
+            "drag" if !window.is_fullscreen()? => window.start_dragging()?,
+            "minimize" => window.minimize()?,
+            "maximize" => {
+                if window.is_fullscreen()? {
+                    window.set_fullscreen(false)?;
+                    window.maximize()?;
+                } else if window.is_maximized()? {
+                    window.unmaximize()?;
+                } else {
+                    window.maximize()?;
+                }
+            }
             "full" => window.set_fullscreen(true)?,
             "normal" | "small" => {
                 window.set_fullscreen(false)?;
+                if window.is_maximized()? {
+                    window.unmaximize()?;
+                }
                 let size = if action == "small" {
                     (960., 540.)
                 } else {
@@ -102,6 +123,31 @@ async fn controls(window: WebviewWindow, action: String) -> Result<bool, String>
         Ok(true)
     };
     run().map_err(|e| e.to_string())
+}
+
+/// Linux graphics settings: the cards, the saved choice and the flicker fix.
+/// The last value is None on other systems.
+#[tauri::command]
+async fn graphics(
+    window: WebviewWindow,
+    choice: Option<String>,
+    flicker: Option<bool>,
+) -> Result<(Vec<(String, String)>, String, Option<bool>), String> {
+    if window.label() != "game" || !window.url().is_ok_and(|u| game_url(&u)) {
+        return Err("origin".into());
+    }
+    let Some(dir) = gpu::dir().filter(|_| cfg!(target_os = "linux")) else {
+        return Ok((Vec::new(), gpu::AUTO.into(), None));
+    };
+    let cards = gpu::list(gpu::SYS.as_ref());
+    if let Some(id) = choice {
+        gpu::save(&dir, &id, &cards)?;
+    }
+    if let Some(on) = flicker {
+        gpu::set_flicker_fix(&dir, on)?;
+    }
+    let names = cards.into_iter().map(|c| (c.id, c.name)).collect();
+    Ok((names, gpu::choice(&dir), Some(gpu::flicker_fix(&dir))))
 }
 
 #[tauri::command]
@@ -127,8 +173,21 @@ async fn local(window: WebviewWindow, action: String) -> Result<(), String> {
 }
 
 fn main() {
+    #[cfg(target_os = "linux")]
+    if let Some(dir) = gpu::dir() {
+        if std::env::args().any(|a| a == "--gpu=auto") {
+            gpu::reset(&dir);
+        }
+        // Set before GTK and WebKit start any threads or processes.
+        for (name, value) in gpu::start(&dir, gpu::SYS.as_ref()) {
+            std::env::set_var(name, value);
+        }
+        if gpu::flicker_fix(&dir) {
+            std::env::set_var(gpu::NO_DMABUF.0, gpu::NO_DMABUF.1);
+        }
+    }
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![controls, local])
+        .invoke_handler(tauri::generate_handler![controls, graphics, local])
         .setup(|app| {
             WebviewWindowBuilder::new(app, "status", WebviewUrl::App("index.html".into()))
                 .title("Durniti Desktop")
