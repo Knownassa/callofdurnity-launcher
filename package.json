@@ -26,12 +26,19 @@
       "target": "portable"
     },
     "linux": {
-      "target": "AppImage",
-      "category": "Game"
+      "target": [
+        "AppImage",
+        "deb",
+        "rpm"
+      ],
+      "category": "Game",
+      "maintainer": "Knownassa",
+      "vendor": "Knownassa"
     },
     "mac": {
       "target": "zip",
       "identity": null
     }
-  }
+  },
+  "homepage": "https://github.com/Knownassa/callofdurnity-launcher"
 }

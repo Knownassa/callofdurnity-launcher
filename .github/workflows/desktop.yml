@@ -23,7 +23,32 @@ jobs:
           node-version: 22
       - run: npm install --no-audit
       - run: npm test
+      - name: Install RPM tools
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y rpm
       - run: npm run package
+      - name: Verify Linux files and package metadata
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -eu
+          ls -lh dist/*.AppImage dist/*.deb dist/*.rpm
+          dpkg-deb -f dist/*.deb Package Version Architecture Maintainer
+          rpm -qp --queryformat '%{NAME} %{VERSION} %{ARCH} %{VENDOR}\n' dist/*.rpm
+          test "$(dpkg-deb -f dist/*.deb Maintainer)" = Knownassa
+          test "$(rpm -qp --queryformat '%{VENDOR}' dist/*.rpm)" = Knownassa
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux'
+        with:
+          name: launcher-linux-deb
+          if-no-files-found: error
+          path: dist/*.deb
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux'
+        with:
+          name: launcher-linux-rpm
+          if-no-files-found: error
+          path: dist/*.rpm
       - uses: actions/upload-artifact@v4
         with:
           name: launcher-${{ matrix.os }}
