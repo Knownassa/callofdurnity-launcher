@@ -7,12 +7,18 @@ An unofficial launcher for [Call of Durniti](https://callofdurniti.com/). Not af
 Extract one GitHub Actions artifact for your OS. Packages are unsigned. Use only a build you trust.
 
 - Windows x64 runs the NSIS setup EXE. Requires WebView2 Evergreen.
-- macOS arm64 uses the inner ZIP. Extract and move Durniti Desktop to Applications. Gatekeeper may block unsigned apps.
-- Debian/Ubuntu x64 uses `sudo apt install ./*.deb` in the extracted folder.
-- Fedora x64 uses `sudo dnf install ./*.rpm`.
-- Linux AppImage uses `chmod +x ./*.AppImage && ./*.AppImage`. FUSE may be required.
+- macOS arm64 uses the inner ZIP. Extract and move `callofdurniti-launcher.app` to Applications. Gatekeeper may block unsigned apps.
+- Debian/Ubuntu x64 uses `sudo apt install ./callofdurniti-launcher_*.deb` in the extracted folder.
+- Fedora x64 uses `sudo dnf install ./callofdurniti-launcher-*.rpm`.
+- Linux AppImage uses `chmod +x ./callofdurniti-launcher_*.AppImage && ./callofdurniti-launcher_*.AppImage`. FUSE may be required.
+
+Run `callofdurniti-launcher` after installing the DEB or RPM. Installing the new DEB with apt replaces the old `durniti-desktop` package. The Windows executable is `callofdurniti-launcher.exe`. The window title stays **Durniti Desktop**. The application identifier and web storage key are unchanged. Keep your existing app data when upgrading.
 
 ## Use
+
+Move the unlocked pointer to the top edge for the window bar. It stays visible in the launcher menu and hides when you move back into the game. In fullscreen, use F11 or the bar’s fullscreen control to return to a movable window. Drag the title to move, double-click to maximize or restore, or use the minimize, maximize, fullscreen and close buttons.
+
+The popup scrolls independently and reopens at the top. With it closed the game receives the original wheel event. In supported game menus with a single overflowing list, scrolling over the adjacent static area also moves the list. This depends on the game’s page structure.
 
 F2 releases standard pointer lock and opens the menu. Set F1–F9 in Settings. F11 toggles fullscreen. Resume and click in the game to recapture. Drag the button to reposition. Settings and position use the game origin's local storage. The optional desktop return button appears on focus loss where supported. Drag its edge. Always-on-top depends on the desktop and is disabled on Wayland.
 
