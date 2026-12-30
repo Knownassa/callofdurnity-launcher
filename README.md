@@ -14,6 +14,10 @@ Extract one GitHub Actions artifact for your OS. Packages are unsigned. Use only
 
 ## Use
 
+Move the unlocked pointer to the top edge for the window bar. It stays visible in the launcher menu and hides when you move back into the game. In fullscreen, use F11 or the bar’s fullscreen control to return to a movable window. Drag the title to move, double-click to maximize or restore, or use the minimize, maximize, fullscreen and close buttons.
+
+The popup scrolls independently and reopens at the top. With it closed the game receives the original wheel event. In supported game menus with a single overflowing list, scrolling over the adjacent static area also moves the list. This depends on the game’s page structure.
+
 F2 releases standard pointer lock and opens the menu. Set F1–F9 in Settings. F11 toggles fullscreen. Resume and click in the game to recapture. Drag the button to reposition. Settings and position use the game origin's local storage. The optional desktop return button appears on focus loss where supported. Drag its edge. Always-on-top depends on the desktop and is disabled on Wayland.
 
 Leaving the window or switching away opens the menu by default. Matches keep running. A captured cursor cannot cross the window edge. Copy an invite by entering the room code from the game. The link is selectable if clipboard access fails. The initial screen offers retry after 25 seconds or when offline.

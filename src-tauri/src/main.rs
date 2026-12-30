@@ -85,9 +85,24 @@ async fn controls(window: WebviewWindow, action: String) -> Result<bool, String>
                 status.show()?;
             }
             "hide" => status.hide()?,
+            "drag" if !window.is_fullscreen()? => window.start_dragging()?,
+            "minimize" => window.minimize()?,
+            "maximize" => {
+                if window.is_fullscreen()? {
+                    window.set_fullscreen(false)?;
+                    window.maximize()?;
+                } else if window.is_maximized()? {
+                    window.unmaximize()?;
+                } else {
+                    window.maximize()?;
+                }
+            }
             "full" => window.set_fullscreen(true)?,
             "normal" | "small" => {
                 window.set_fullscreen(false)?;
+                if window.is_maximized()? {
+                    window.unmaximize()?;
+                }
                 let size = if action == "small" {
                     (960., 540.)
                 } else {
