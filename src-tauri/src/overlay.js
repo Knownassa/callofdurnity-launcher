@@ -119,6 +119,8 @@ form input,#link { border-radius:9px; background:#19191c; padding:8px; width:100
 <label>Fullscreen<input role="switch" type="checkbox" data-act="full"></label>
 <label>Potato mode · 960×540<input role="switch" type="checkbox" data-act="potato"></label>
 <label>Show FPS<input role="switch" type="checkbox" data-act="fps"></label>
+<label id="gpuRow" hidden><span id="gpuText">Graphics card · next launch</span><select id="gpu"></select></label>
+<label id="flickerRow" hidden><span id="flickerText">Stop flickering · next launch</span><input role="switch" type="checkbox" id="flicker"></label>
 </div>
 <div class="group">
 <label>Release mouse<select id="key"></select></label>
@@ -307,6 +309,41 @@ form input,#link { border-radius:9px; background:#19191c; padding:8px; width:100
     }
     paint()
     measure()
+    // Linux only: other systems report no flicker setting, so the rows stay hidden.
+    const graphics = change => window.__TAURI_INTERNALS__.invoke('graphics',
+      {choice:null, flicker:null, ...change})
+    graphics().then(([cards, chosen, flicker]) => {
+      if (flicker === null) return
+      const fix = $('#flicker')
+      let fixed = flicker
+      fix.checked = fixed
+      $('#flickerRow').hidden = false
+      fix.onchange = async () => {
+        try {
+          fixed = (await graphics({flicker:fix.checked}))[2]
+          $('#flickerText').textContent = 'Saved · restart to apply'
+        } catch {
+          $('#flickerText').textContent = 'Could not save the setting'
+        }
+        fix.checked = fixed
+      }
+      if (!cards.length) return
+      const select = $('#gpu')
+      select.add(new Option('Automatic','auto'))
+      for (const [id, name] of cards) select.add(new Option(name, id))
+      select.value = chosen
+      $('#gpuRow').hidden = false
+      let saved = chosen
+      select.onchange = async () => {
+        try {
+          saved = (await graphics({choice:select.value}))[1]
+          $('#gpuText').textContent = 'Saved · restart to apply'
+        } catch {
+          $('#gpuText').textContent = 'Could not save the card'
+        }
+        select.value = saved
+      }
+    }).catch(()=>{})
     if (!(await command('ready'))) {
       settings.pin=false
       button('pin').disabled=true

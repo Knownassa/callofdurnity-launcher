@@ -35,6 +35,12 @@ jobs:
           node --check src-tauri/src/overlay.js
           node --check ui/status.js
           npx -y @tauri-apps/cli@2.13.1 icon ui/icon.svg
+      - name: Test menu
+        if: runner.os == 'Linux'
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+          node tests/overlay.cjs
       - name: Build unsigned packages
         run: npx -y @tauri-apps/cli@2.13.1 build --bundles ${{ matrix.bundles }} -- --locked
       - name: Test navigation

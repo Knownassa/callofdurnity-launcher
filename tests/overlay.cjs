@@ -21,7 +21,14 @@ async function test() {
         return panel
       }
       window.calls = []
-      window.__TAURI_INTERNALS__ = {invoke:async (_, {action}) => {calls.push(action);return true}}
+      window.cardChoice = 'auto'
+      window.flickerFix = false
+      window.__TAURI_INTERNALS__ = {invoke:async (command, {action, choice, flicker}) => {
+        if (command !== 'graphics') {calls.push(action);return true}
+        if (choice) window.cardChoice = choice
+        if (typeof flicker === 'boolean') window.flickerFix = flicker
+        return [[['0000:01:00.0','NVIDIA 01:00.0']], window.cardChoice, window.flickerFix]
+      }}
     })
     await page.addInitScript({path:'src-tauri/src/overlay.js'})
     await page.goto('https://callofdurniti.com/')
@@ -62,6 +69,15 @@ async function test() {
     for (const action of ['normal','maximize','drag'])
       assert(await page.evaluate(a=>calls.includes(a),action),action)
     await page.keyboard.press('F2')
+    await page.evaluate(()=>{
+      const select = panel.querySelector('#gpu')
+      select.value = '0000:01:00.0'
+      select.dispatchEvent(new Event('change'))
+    })
+    assert.equal(await page.evaluate(()=>cardChoice),'0000:01:00.0')
+    assert.match(await page.evaluate(()=>panel.querySelector('#gpuText').textContent),/restart/)
+    await page.evaluate(()=>panel.querySelector('#flicker').click())
+    assert.equal(await page.evaluate(()=>flickerFix),true)
     await page.setViewportSize({width:400,height:330})
     await scroll(200,200)
     assert(await popupY()>0)

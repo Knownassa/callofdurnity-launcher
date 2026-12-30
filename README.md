@@ -24,6 +24,12 @@ F2 releases standard pointer lock and opens the menu. Set F1–F9 in Settings. F
 
 Leaving the window or switching away opens the menu by default. Matches keep running. A captured cursor cannot cross the window edge. Copy an invite by entering the room code from the game. The link is selectable if clipboard access fails. The initial screen offers retry after 25 seconds or when offline.
 
+## Graphics card (Linux)
+
+The menu lists the detected cards under **Graphics card · next launch**. Automatic changes nothing. A chosen card is saved in `~/.config/callofdurniti-launcher/gpu` and applied on the next start with `DRI_PRIME` (Mesa) or NVIDIA PRIME render offload. WebKitGTK may still ignore it, and it hides the real renderer name, so the launcher cannot confirm which card draws the game. Compare FPS to check. If the game does not load, the next start goes back to Automatic. For a blank window, run `callofdurniti-launcher --gpu=auto`.
+
+**Stop flickering · next launch** sets `WEBKIT_DISABLE_DMABUF_RENDERER=1`, which helps with some drivers, mostly NVIDIA, and may cost some performance. To try it once from a terminal: `WEBKIT_DISABLE_DMABUF_RENDERER=1 callofdurniti-launcher`.
+
 ## Differences from Electron
 
 - Uses WebView2, WKWebView or WebKitGTK. System runtime versions, GPU choice, background throttling and WebGL availability vary. Smaller downloads do not prove higher FPS or lower memory use.
