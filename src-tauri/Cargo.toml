@@ -1,0 +1,31 @@
+[package]
+name = "durniti-desktop"
+version = "0.1.0"
+edition = "2021"
+authors = ["Knownassa"]
+description = "Unofficial Call of Durniti launcher"
+license = "MIT"
+homepage = "https://github.com/Knownassa/callofdurnity-launcher"
+
+[build-dependencies]
+tauri-build = "2.8"
+
+[dependencies]
+tauri = "2.13.1"
+open = "5"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+webkit2gtk = { version = "3", features = ["v2_40"] }
+
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows-core = "0.62"
+
+[profile.release]
+strip = true
+lto = "thin"
+opt-level = "s"
+panic = "abort"
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]

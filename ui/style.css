@@ -22,3 +22,7 @@ summary { cursor:pointer; padding:12px 6px; border-bottom:1px solid #32394e }
 #orb span:empty { display:none }
 body.pin #orb { -webkit-app-region:drag; border-radius:0 }
 body.pin #orb img { -webkit-app-region:no-drag; pointer-events:auto; width:32px }
+body { background:#12162b }
+#back,.pin main { display:none }
+.pin #back { display:grid; margin:0; padding:9px; background:#12162b }
+#back img { width:38px; pointer-events:none }
