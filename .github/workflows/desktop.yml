@@ -41,7 +41,10 @@ jobs:
         run: cargo test --locked --release --features custom-protocol --manifest-path src-tauri/Cargo.toml
       - name: Archive Mac application
         if: runner.os == 'macOS'
-        run: ditto -c -k --keepParent src-tauri/target/release/bundle/macos/*.app Durniti.zip
+        run: |
+          app=src-tauri/target/release/bundle/macos/callofdurniti-launcher.app
+          test -x "$app/Contents/MacOS/callofdurniti-launcher"
+          ditto -c -k --keepParent "$app" callofdurniti-launcher.zip
       - name: Check and measure packages
         shell: bash
         run: |
@@ -50,15 +53,28 @@ jobs:
           case "$RUNNER_OS" in
             Linux)
               cp "$root"/deb/*.deb "$root"/rpm/*.rpm "$root"/appimage/*.AppImage packages/
-              dpkg-deb -f packages/*.deb Maintainer
+              dpkg-deb -f packages/*.deb Package Version Maintainer Provides Conflicts Replaces
+              test "$(dpkg-deb -f packages/*.deb Package)" = callofdurniti-launcher
+              for field in Provides Conflicts Replaces; do
+                test "$(dpkg-deb -f packages/*.deb "$field")" = durniti-desktop
+              done
+              dpkg-deb -x packages/*.deb extracted
+              test -x extracted/usr/bin/callofdurniti-launcher
+              grep -E '^Exec=.*callofdurniti-launcher' extracted/usr/share/applications/*.desktop
+              rpm -qpl packages/*.rpm | grep -Fx /usr/bin/callofdurniti-launcher
               rpm -qp --queryformat '%{NAME} %{ARCH}\n' packages/*.rpm ;;
-            Windows) cp "$root"/nsis/*.exe packages/ ;;
-            macOS) cp Durniti.zip packages/ ;;
+            Windows)
+              test -f src-tauri/target/release/callofdurniti-launcher.exe
+              cp "$root"/nsis/*.exe packages/ ;;
+            macOS) cp callofdurniti-launcher.zip packages/ ;;
           esac
+          for path in packages/*; do
+            [[ -s "$path" && "${path##*/}" =~ ^callofdurniti-launcher[._-][^[:space:]]+$ ]]
+          done
           wc -c packages/*
       - uses: actions/upload-artifact@v7.0.2
         with:
-          name: launcher-${{ matrix.os }}
+          name: callofdurniti-launcher-${{ matrix.os }}
           if-no-files-found: error
           path: |
             packages/*.AppImage
@@ -67,12 +83,12 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         if: runner.os == 'Linux'
         with:
-          name: launcher-linux-deb
+          name: callofdurniti-launcher-linux-deb
           if-no-files-found: error
           path: packages/*.deb
       - uses: actions/upload-artifact@v7.0.2
         if: runner.os == 'Linux'
         with:
-          name: launcher-linux-rpm
+          name: callofdurniti-launcher-linux-rpm
           if-no-files-found: error
           path: packages/*.rpm

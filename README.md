@@ -7,10 +7,12 @@ An unofficial launcher for [Call of Durniti](https://callofdurniti.com/). Not af
 Extract one GitHub Actions artifact for your OS. Packages are unsigned. Use only a build you trust.
 
 - Windows x64 runs the NSIS setup EXE. Requires WebView2 Evergreen.
-- macOS arm64 uses the inner ZIP. Extract and move Durniti Desktop to Applications. Gatekeeper may block unsigned apps.
-- Debian/Ubuntu x64 uses `sudo apt install ./*.deb` in the extracted folder.
-- Fedora x64 uses `sudo dnf install ./*.rpm`.
-- Linux AppImage uses `chmod +x ./*.AppImage && ./*.AppImage`. FUSE may be required.
+- macOS arm64 uses the inner ZIP. Extract and move `callofdurniti-launcher.app` to Applications. Gatekeeper may block unsigned apps.
+- Debian/Ubuntu x64 uses `sudo apt install ./callofdurniti-launcher_*.deb` in the extracted folder.
+- Fedora x64 uses `sudo dnf install ./callofdurniti-launcher-*.rpm`.
+- Linux AppImage uses `chmod +x ./callofdurniti-launcher_*.AppImage && ./callofdurniti-launcher_*.AppImage`. FUSE may be required.
+
+Run `callofdurniti-launcher` after installing the DEB or RPM. Installing the new DEB with apt replaces the old `durniti-desktop` package. The Windows executable is `callofdurniti-launcher.exe`. The window title stays **Durniti Desktop**. The application identifier and web storage key are unchanged. Keep your existing app data when upgrading.
 
 ## Use
 
